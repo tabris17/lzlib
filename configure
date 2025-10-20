@@ -7,7 +7,8 @@
 
 pkgname=lzlib
 pkgversion=1.15
-soversion=1
+soversion=${pkgversion}
+sosuffix=so
 libname=lz
 libname_static=lib${libname}.a
 libname_shared=
@@ -119,11 +120,20 @@ while [ $# != 0 ] ; do
 	--disable-static)
 		libname_static=
 		progname_static=
-		libname_shared=lib${libname}.so.${soversion}
+		if [ $(uname -s) = "Darwin" ] ; then
+			libname_shared=lib${libname}.${soversion}.dylib
+		else
+			libname_shared=lib${libname}.so.${soversion}
+		fi
 		progname_shared=${progname}_shared
 		progname_lzip=${progname}_shared ;;
 	--enable-shared)
-		libname_shared=lib${libname}.so.${soversion}
+		if [ $(uname -s) = "Darwin" ] ; then
+			sosuffix=dylib
+			libname_shared=lib${libname}.${soversion}.${sosuffix}
+		else
+			libname_shared=lib${libname}.${sosuffix}.${soversion}
+		fi
 		progname_shared=${progname}_shared
 		progname_lzip=${progname}_shared ;;
 	--disable-ldconfig) disable_ldconfig=yes ;;
@@ -202,6 +212,7 @@ echo "includedir = ${includedir}"
 echo "infodir = ${infodir}"
 echo "libdir = ${libdir}"
 echo "mandir = ${mandir}"
+echo "sosuffix = ${sosuffix}"
 echo "CC = ${CC}"
 echo "AR = ${AR}"
 echo "CPPFLAGS = ${CPPFLAGS}"
@@ -221,6 +232,7 @@ cat > Makefile << EOF
 pkgname = ${pkgname}
 pkgversion = ${pkgversion}
 soversion = ${soversion}
+sosuffix = ${sosuffix}
 libname = ${libname}
 libname_static = ${libname_static}
 libname_shared = ${libname_shared}
